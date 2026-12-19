@@ -153,6 +153,15 @@ class ParserTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in found], ["nsw-rydemainrd-1", "nsw-rydemainrd-2"])
         self.assertEqual(found[0]["siteType"], "School zone")
 
+    def test_nsw_fixed_cameras_are_kept_apart_from_red_light_cameras(self):
+        data = (
+            b"SZ?,SUBURB/TOWN,ROAD/S,Cameras,Lat(1),Long(1),Lat(2),Long(2)\n"
+            b"N,Ryde,Main Rd,1,-33.8,151.1,,\nN,,,1,-29.6,153.0,,\n,,,,,,,\n"
+        )
+        found = cameras.parse_nsw(data, "Fixed Speed Camera", "nsw-fixed")
+        self.assertEqual([item["id"] for item in found], ["nsw-fixed-rydemainrd-1", "nsw-fixed-unknownsuburbunknownroad-1"])
+        self.assertEqual({item["cameraType"] for item in found}, {"Fixed Speed Camera"})
+
     def test_unreadable_links_are_dropped(self):
         item = cameras.camera("1", (-37.8, 144.9), "vic", certificateURL="not a link", referenceURL="https://a.au/b")
         self.assertNotIn("certificateURL", item)

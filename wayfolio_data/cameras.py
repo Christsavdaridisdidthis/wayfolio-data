@@ -14,10 +14,9 @@ VIC_URL = (
     "content-vic__production__sdp_data_pipelines_scl/_search"
 )
 ACT_URL = "https://www.data.act.gov.au/resource/426s-vdu4.json"
-NSW_URL = (
-    "https://opendata.transport.nsw.gov.au/data/dataset/fb34bd89-443a-448c-a4a5-7c8caab70c44/"
-    "resource/debd70a9-f9f4-471c-81ae-c84098576ea6/download/red-light-speed-cameras_1.csv"
-)
+NSW_FILES = "https://opendata.transport.nsw.gov.au/data/dataset/fb34bd89-443a-448c-a4a5-7c8caab70c44/resource"
+NSW_RED_LIGHT_URL = f"{NSW_FILES}/debd70a9-f9f4-471c-81ae-c84098576ea6/download/red-light-speed-cameras_1.csv"
+NSW_FIXED_URL = f"{NSW_FILES}/bcf2f6f4-ecfb-40e1-a807-0d5eb5f51507/download/fixed-speed-cameras_1.csv"
 VIC_FIELDS = [
     "camera_id", "offence_location", "street", "suburb", "camera_type", "latitude", "longitude",
     "site_type", "status", "last_annual_test", "certificate", "link", "description",
@@ -87,8 +86,8 @@ def parse_act(rows: list[dict]) -> list[dict]:
     return cameras
 
 
-def parse_nsw(data: bytes) -> list[dict]:
-    """Each row holds up to three camera positions at one intersection."""
+def parse_nsw(data: bytes, kind: str = "Red Light Speed Camera", prefix: str = "nsw") -> list[dict]:
+    """Each row holds up to three camera positions at one place."""
     try:
         content = data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -105,9 +104,9 @@ def parse_nsw(data: bytes) -> list[dict]:
     cameras = []
     for row in rows[1:]:
         row += [""] * (len(headers) - len(row))
-        suburb, road = row[suburb_column], row[road_column]
-        if not suburb or not road:
-            continue
+        # One fixed camera is listed with a position but no names.
+        suburb = row[suburb_column] or "Unknown suburb"
+        road = row[road_column] or "Unknown road"
         slug = "".join(letter for letter in f"{suburb}-{road}".lower() if letter.isalnum())
         in_school_zone = zone_column is not None and row[zone_column].upper() == "Y"
         for number in (1, 2, 3):
@@ -118,18 +117,26 @@ def parse_nsw(data: bytes) -> list[dict]:
             if not place or not (-37.6 <= place[0] <= -28.1 and 140.9 <= place[1] <= 153.7):
                 continue
             cameras.append(camera(
-                f"nsw-{slug}-{number}", place, "nsw",
+                f"{prefix}-{slug}-{number}", place, "nsw",
                 name=road, road=road, suburb=suburb,
-                cameraType="Red Light Speed Camera",
+                cameraType=kind,
                 siteType="School zone" if in_school_zone else None,
             ))
     return cameras
+
+
+def fetch_nsw() -> list[dict]:
+    """If either file fails, so does NSW, which keeps its last good copy."""
+    return [
+        *parse_nsw(fetch(NSW_RED_LIGHT_URL)),
+        *parse_nsw(fetch(NSW_FIXED_URL), "Fixed Speed Camera", "nsw-fixed"),
+    ]
 
 
 FETCHERS = {
     "vic": lambda: parse_vic(fetch_json(
         f"{VIC_URL}?{urlencode({'size': 1000, '_source': ','.join(VIC_FIELDS)})}"
     )),
-    "nsw": lambda: parse_nsw(fetch(NSW_URL)),
+    "nsw": fetch_nsw,
     "act": lambda: parse_act(fetch_json(ACT_URL)),
 }

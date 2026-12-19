@@ -1,2 +1,46 @@
-# wayfolio-data
-Wayfolio app data for Australia
+# Wayfolio data
+
+Map data for the Wayfolio app. A scheduled job collects it from OpenStreetMap
+and Australian government open data, checks it, and publishes one small file per
+state to Cloudflare.
+
+| File | Contents | Renewed |
+|---|---|---|
+| `v1/manifest.json` | Every file's date, size, count, source and licence | Weekly |
+| `v1/au/<state>/cameras.json` | Road safety cameras | Weekly (VIC, NSW, ACT), otherwise every four weeks |
+| `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT) | Weekly |
+| `v1/au/<state>/speed_bumps.json` | Speed bumps, humps and cushions | Every four weeks |
+| `v1/au/<state>/unsealed_roads.bin` | Dirt and gravel roads, compressed | Every four weeks |
+
+## When something fails
+
+Each source is separate. If one fails, or suddenly has under 70% of its usual
+entries, its last good copy stays online. The job then opens an issue saying what
+went wrong and marks the run as failed, and GitHub emails both. The issue closes
+itself once every source works again.
+
+If a big drop is genuine, run **Actions → Update data → Run workflow** with
+**Publish even if a source has far fewer entries** ticked.
+
+## Setup
+
+In **Settings → Secrets and variables → Actions**:
+
+- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+- Variable, added after the first publish: `DATA_SITE_URL`, the address of the
+  published site. Later runs stop without it, so they can't lose the last good copies.
+
+## Running it locally
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m unittest
+.venv/bin/python -m wayfolio_data.build --osm never
+```
+
+The results go in `public/`. Leave out `--osm never` to include OpenStreetMap,
+which downloads about 1 GB.
+
+## Licences
+
+See [DATA-LICENCE.md](DATA-LICENCE.md).

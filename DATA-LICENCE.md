@@ -1,0 +1,22 @@
+# Data licences
+
+Each file's source and licence is also listed in `v1/manifest.json`.
+
+**Speed bumps, dirt roads, and cameras in QLD, WA, SA, TAS and NT:**
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available
+under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+These files are extracts of OpenStreetMap and are shared under the same licence.
+
+**Everything else** is adapted from government open data (reformatted, with some
+entries left out):
+
+| Data | Source | Licence |
+|---|---|---|
+| VIC cameras | State of Victoria | CC BY 4.0 |
+| NSW cameras | Transport for NSW | CC BY |
+| ACT cameras and traffic lights | ACT Government | CC BY 4.0 |
+| VIC traffic lights | Department of Transport and Planning, Victoria | CC BY 4.0 |
+| NSW traffic lights | Transport for NSW | CC BY 3.0 AU |
+| WA traffic lights | Main Roads Western Australia | CC BY 4.0 |
+| SA traffic lights | Department for Infrastructure and Transport, South Australia | CC BY 3.0 AU |
+| QLD traffic lights (Brisbane only) | Brisbane City Council | CC BY 4.0 |

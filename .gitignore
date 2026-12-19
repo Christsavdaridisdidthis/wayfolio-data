@@ -1,0 +1,5 @@
+public/
+work/
+report.json
+__pycache__/
+.venv/

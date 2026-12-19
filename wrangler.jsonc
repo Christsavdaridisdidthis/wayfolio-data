@@ -1,0 +1,6 @@
+{
+  // Plain files only: no Worker code runs, so requests are free.
+  "name": "wayfolio-data",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}

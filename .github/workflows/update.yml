@@ -1,0 +1,75 @@
+name: Update data
+
+on:
+  schedule:
+    # Mondays, about 3 am in Melbourne. OpenStreetMap data is only renewed
+    # when it's four weeks old.
+    - cron: "17 16 * * 0"
+  workflow_dispatch:
+    inputs:
+      osm:
+        description: OpenStreetMap data
+        type: choice
+        options: [auto, always, never]
+        default: auto
+      accept_changes:
+        description: Publish even if a source has far fewer entries than before
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: update-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pip install -r requirements.txt
+
+      - name: Collect the data
+        env:
+          SITE: ${{ vars.DATA_SITE_URL }}
+          OSM: ${{ inputs.osm || 'auto' }}
+          ACCEPT: ${{ inputs.accept_changes && '--accept-changes' || '' }}
+        run: python -m wayfolio_data.build --site "$SITE" --osm "$OSM" $ACCEPT
+
+      - name: Publish to Cloudflare
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+
+      # Keeps a history, and keeps GitHub from pausing the schedule.
+      - name: Record what was published
+        run: |
+          cp public/v1/manifest.json status.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          git commit -m "Update data"
+          git push
+
+      - name: Open, update or close the alert
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ steps.publish.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 -m wayfolio_data.alert
+
+      # Marks the run as failed, so GitHub sends its own email too.
+      - name: Check for failed sources
+        run: python3 -c "import json, sys; sys.exit(bool(json.load(open('report.json'))['problems']))"

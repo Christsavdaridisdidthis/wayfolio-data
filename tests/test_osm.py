@@ -1,0 +1,94 @@
+import hashlib
+import struct
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+from unittest import mock
+
+from wayfolio_data import osm
+
+# Two square "states" side by side, meeting at longitude 145.
+MAP = """<?xml version="1.0"?>
+<osm version="0.6">
+ <node id="1" version="1" lat="-38" lon="144"/><node id="2" version="1" lat="-38" lon="145"/>
+ <node id="3" version="1" lat="-37" lon="145"/><node id="4" version="1" lat="-37" lon="144"/>
+ <node id="5" version="1" lat="-38" lon="146"/><node id="6" version="1" lat="-37" lon="146"/>
+ <node id="10" version="1" lat="-37.5" lon="144.5"><tag k="traffic_calming" v="hump"/></node>
+ <node id="11" version="1" lat="-37.5" lon="145.5"><tag k="traffic_calming" v="cushion"/></node>
+ <node id="12" version="1" lat="-37.5" lon="145.6"><tag k="traffic_calming" v="table"/></node>
+ <node id="13" version="1" lat="-37.5" lon="145.2">
+  <tag k="highway" v="speed_camera"/><tag k="maxspeed" v="60"/></node>
+ <node id="20" version="1" lat="-37.5" lon="144.9"/><node id="21" version="1" lat="-37.5" lon="145.2001"/>
+ <way id="30" version="1"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/></way>
+ <way id="31" version="1"><nd ref="2"/><nd ref="5"/><nd ref="6"/><nd ref="3"/><nd ref="2"/></way>
+ <way id="32" version="1"><nd ref="20"/><nd ref="21"/>
+  <tag k="highway" v="tertiary"/><tag k="surface" v="gravel"/><tag k="name" v="Border Road"/></way>
+ <way id="33" version="1"><nd ref="20"/><nd ref="21"/>
+  <tag k="highway" v="track"/><tag k="surface" v="dirt"/></way>
+ <relation id="40" version="1"><member type="way" ref="30" role="outer"/>
+  <tag k="type" v="boundary"/><tag k="boundary" v="administrative"/><tag k="ISO3166-2" v="AU-VIC"/></relation>
+ <relation id="41" version="1"><member type="way" ref="31" role="outer"/>
+  <tag k="type" v="boundary"/><tag k="boundary" v="administrative"/><tag k="ISO3166-2" v="AU-SA"/></relation>
+</osm>"""
+
+
+def unpack(data):
+    raw = zlib.decompress(data, -15)
+    values = struct.unpack(f"<{len(raw) // 4}i", raw)
+    lines, index = [], 0
+    while index < len(values):
+        count, index, place, line = values[index], index + 1, [0, 0], []
+        for _ in range(count):
+            place = [place[0] + values[index], place[1] + values[index + 1]]
+            index += 2
+            line.append((place[0] / 100_000, place[1] / 100_000))
+        lines.append(line)
+    return lines
+
+
+class ExtractTests(unittest.TestCase):
+    def test_sorts_everything_by_state(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(osm, "STATES", ["vic", "sa"]):
+            path = Path(folder) / "map.osm"
+            path.write_text(MAP)
+            files = osm.extract(path)
+
+        self.assertEqual([item["id"] for item in files["au/vic/speed_bumps.json"][1]], ["node/10"])
+        self.assertEqual([item["kind"] for item in files["au/sa/speed_bumps.json"][1]], ["cushion"])
+
+        # The gravel road crosses the border, so both states get it. The track isn't a road.
+        for state in ("vic", "sa"):
+            count, data = files[f"au/{state}/unsealed_roads.bin"]
+            self.assertEqual(count, 1)
+            self.assertEqual(unpack(data), [[(-37.5, 144.9), (-37.5, 145.2001)]])
+
+        self.assertNotIn("au/vic/cameras.json", files)
+        camera = files["au/sa/cameras.json"][1][0]
+        self.assertEqual(camera["road"], "Border Road")
+        self.assertEqual(camera["description"], "Speed limit: 60 km/h")
+
+    def test_missing_borders_stop_the_job(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "map.osm"
+            path.write_text(MAP)
+            with self.assertRaisesRegex(osm.SourceError, "no border found for ACT, NSW"):
+                osm.extract(path)
+
+    def test_simplifies_within_ten_metres(self):
+        straight = [(144.0, -37.0), (144.01, -37.00001), (144.02, -37.0)]
+        bent = [(144.0, -37.0), (144.01, -37.001), (144.02, -37.0)]
+        self.assertEqual([len(line) for line in unpack(osm.pack_roads([straight, bent]))], [2, 3])
+
+    def test_damaged_downloads_are_tried_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "map"
+            source.write_bytes(b"map data")
+            good = f"{hashlib.md5(b'map data').hexdigest()}  map".encode()
+            url = source.as_uri()
+            with mock.patch.object(osm, "fetch", side_effect=[b"bad  map", good]) as checksum:
+                self.assertEqual(osm.download(Path(folder) / "work", url).read_bytes(), b"map data")
+            self.assertEqual(checksum.call_count, 2)
+            with mock.patch.object(osm, "fetch", return_value=b"bad  map"):
+                with self.assertRaisesRegex(osm.SourceError, "damaged"):
+                    osm.download(Path(folder) / "work", url)

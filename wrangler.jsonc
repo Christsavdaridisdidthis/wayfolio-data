@@ -2,5 +2,10 @@
   // Plain files only: no Worker code runs, so requests are free.
   "name": "wayfolio-data",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  // The app uses this address.
+  "routes": [{ "pattern": "wayfoliodata.chrisdidthis.net", "custom_domain": true }],
+  // The job reads the last good copies from here. Adding a route turns it off
+  // unless it's set.
+  "workers_dev": true
 }

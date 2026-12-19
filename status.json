@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19T10:55:44+00:00",
+  "generated": "2026-12-19T23:57:49+00:00",
   "files": {
     "au/act/cameras.json": {
       "updated": "2026-12-19T10:55:44+00:00",
@@ -20,7 +20,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/act/traffic_lights.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 402,
       "bytes": 62248,
       "sha256": "3b8c378108c0260e8d83b971c4a5532540d121606f644f9b51e08f6228bfffd6",
@@ -38,10 +38,10 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nsw/cameras.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
-      "count": 222,
-      "bytes": 60011,
-      "sha256": "bf60b0155d96d19635d5b82fb0aea180eec63fb6098e0e6498e25de6d157ef43",
+      "updated": "2026-12-19T23:57:49+00:00",
+      "count": 348,
+      "bytes": 105971,
+      "sha256": "5bfc5c7e0209c9a4494bc121d73196e4c12866032594b6e33411ea3b28faa922",
       "source": "Transport for NSW",
       "licence": "CC BY",
       "link": "https://opendata.transport.nsw.gov.au/data/dataset/nsw-speed-cameras"
@@ -56,7 +56,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nsw/traffic_lights.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 3867,
       "bytes": 398673,
       "sha256": "85694e0ca9b858c514523e28a920ac44665d6393dec98d1a606c6321a79d6936",
@@ -119,10 +119,10 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/qld/traffic_lights.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 1020,
       "bytes": 88965,
-      "sha256": "dcac99b3a6db5c96e4989cb436f875009a999521f946a03252146341b9a0579f",
+      "sha256": "002b5670357238ec122f6bf41b97f16fdebb19184af841ee3b6bf20e07f283d7",
       "source": "Brisbane City Council",
       "licence": "CC BY 4.0",
       "link": "https://data.brisbane.qld.gov.au/explore/dataset/traffic-management-signal-locations"
@@ -155,7 +155,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/sa/traffic_lights.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 953,
       "bytes": 113359,
       "sha256": "4e0185fdef958761efcff0f7273c25a14792546f233b4a00ed382729ae355690",
@@ -200,7 +200,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/vic/cameras.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 351,
       "bytes": 289400,
       "sha256": "8b04445194cede00cd67cbee96af06c59394bb2e6cd91925ab3eff852a3a1694",
@@ -218,7 +218,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/vic/traffic_lights.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 3399,
       "bytes": 286102,
       "sha256": "1f39e77f7c825e86a834ba0dd58fd45b390efa3accf99d6cbc2784af93804576",
@@ -254,7 +254,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/wa/traffic_lights.json": {
-      "updated": "2026-12-19T10:55:44+00:00",
+      "updated": "2026-12-19T23:57:49+00:00",
       "count": 1129,
       "bytes": 124016,
       "sha256": "e9124e036e7f5bfc692f22a147d929775d344a9d8f8225a35278ddd39f67b036",

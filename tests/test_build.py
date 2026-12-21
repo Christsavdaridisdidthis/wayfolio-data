@@ -112,6 +112,9 @@ class AlertTests(unittest.TestCase):
             '**ACT traffic lights:** link returned "410 Gone". Still using the copy from 12 January 2027.', body
         )
 
+    def test_names_the_junctions(self):
+        self.assertEqual(alert.label("au/junctions.json"), "Road junctions")
+
     def test_is_silent_when_all_is_well(self):
         self.assertIsNone(alert.message({"total": 30, "stopped": None, "problems": []}, True, "log"))
 

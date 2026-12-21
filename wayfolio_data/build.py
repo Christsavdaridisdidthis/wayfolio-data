@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import cameras, lights
 from .common import STATES, SourceError, fetch, unique
+from .junctions import centre_lights
 
 ROOT = Path(__file__).parent.parent
 OSM_INTERVAL = timedelta(days=27)
@@ -36,14 +37,20 @@ CREDITS = {
     "au/sa/traffic_lights.json": ("Department for Infrastructure and Transport, South Australia", "CC BY 3.0 AU", "https://www.dptiapps.com.au/dataportal"),
     "au/qld/traffic_lights.json": ("Brisbane City Council", "CC BY 4.0", "https://data.brisbane.qld.gov.au/explore/dataset/traffic-management-signal-locations"),
 }
-GOVERNMENT = {
-    **{f"au/{state}/cameras.json": job for state, job in cameras.FETCHERS.items()},
-    **{f"au/{state}/traffic_lights.json": job for state, job in lights.FETCHERS.items()},
-}
+CAMERAS = {f"au/{state}/cameras.json": job for state, job in cameras.FETCHERS.items()}
+LIGHTS = {f"au/{state}/traffic_lights.json": job for state, job in lights.FETCHERS.items()}
+# Where traffic lights are moved to. Published so later runs can use it again.
+JUNCTIONS = "au/junctions.json"
 OSM_FILES = [
+    JUNCTIONS,
     *[f"au/{state}/{name}" for state in STATES for name in ("speed_bumps.json", "unsealed_roads.bin")],
     *[f"au/{state}/cameras.json" for state in STATES if state not in cameras.FETCHERS],
 ]
+
+
+for name in LIGHTS:
+    source, licence, link = CREDITS[name]
+    CREDITS[name] = (f"{source}; positions adjusted with {OSM[0]}", f"{OSM[1]}, includes {licence} data", link)
 
 
 def describe(error: Exception) -> str:
@@ -111,15 +118,41 @@ class Build:
         dates = [self.files.get(name, {}).get("updated") for name in OSM_FILES]
         return not all(dates) or self.now - min(map(datetime.fromisoformat, dates)) >= OSM_INTERVAL
 
-    def collect_government(self, jobs) -> None:
+    def gather(self, jobs) -> dict[str, list[dict]]:
+        """Runs every job, noting any that fail."""
+        found = {}
         with ThreadPoolExecutor(5) as pool:
             running = {name: pool.submit(job) for name, job in jobs.items()}
             for name, job in running.items():
                 try:
-                    items = unique(job.result())
-                    self.accept(name, len(items), items)
+                    found[name] = unique(job.result())
                 except Exception as error:
                     self.fail(name, describe(error))
+        return found
+
+    def collect_government(self, jobs) -> None:
+        for name, items in self.gather(jobs).items():
+            self.accept(name, len(items), items)
+
+    def published(self, name: str):
+        return json.loads((self.out / name).read_text()) if name in self.files else None
+
+    def light_places(self, found: dict[str, list[dict]]) -> list[tuple[float, float]]:
+        """Every light's position, from the last good copy if its source failed."""
+        return [
+            (light["lat"], light["lon"])
+            for name in LIGHTS
+            for light in found.get(name) or self.published(name) or []
+        ]
+
+    def accept_lights(self, found: dict[str, list[dict]]) -> None:
+        """Takes new lights, each moved to the middle of its junction."""
+        junctions = self.published(JUNCTIONS)
+        for name, items in found.items():
+            if junctions:
+                self.accept(name, len(items), centre_lights(items, junctions))
+            else:
+                self.fail(name, "there's no list of junctions to place them by")
 
     def collect_osm(self, load) -> None:
         try:
@@ -153,7 +186,7 @@ def main() -> int:
     build = Build(
         out, json.loads((ROOT / "baseline.json").read_text()), choice.accept_changes, datetime.now(timezone.utc)
     )
-    total = len(GOVERNMENT) + len(OSM_FILES)
+    total = len(CAMERAS) + len(LIGHTS) + len(OSM_FILES)
 
     def report(stopped: str | None = None) -> None:
         (root / "report.json").write_text(json.dumps(
@@ -173,12 +206,16 @@ def main() -> int:
             report(stopped=message)
             return 1
 
-    build.collect_government(GOVERNMENT)
+    build.collect_government(CAMERAS)
+    found_lights = build.gather(LIGHTS)
     if choice.osm == "always" or (choice.osm == "auto" and build.osm_is_due()):
         def load():
             from . import osm
-            return osm.extract(choice.extract or osm.download(root / "work"))
+            return osm.extract(
+                choice.extract or osm.download(root / "work"), build.light_places(found_lights)
+            )
         build.collect_osm(load)
+    build.accept_lights(found_lights)
 
     build.finish()
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)

@@ -8,7 +8,8 @@ state to Cloudflare.
 |---|---|---|
 | `v1/manifest.json` | Every file's date, size, count, source and licence | Weekly |
 | `v1/au/<state>/cameras.json` | Road safety cameras | Weekly (VIC, NSW, ACT), otherwise every four weeks |
-| `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT) | Weekly |
+| `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT), moved to the middle of their junctions | Weekly |
+| `v1/au/junctions.json` | Middles of the junctions near traffic lights | Every four weeks |
 | `v1/au/<state>/speed_bumps.json` | Speed bumps, humps and cushions | Every four weeks |
 | `v1/au/<state>/unsealed_roads.bin` | Dirt and gravel roads, compressed | Every four weeks |
 
@@ -39,7 +40,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 The results go in `public/`. Leave out `--osm never` to include OpenStreetMap,
-which downloads about 1 GB.
+which downloads about 1 GB. Without it, traffic lights are only renewed if
+`--site` gives a published site to take the junctions from.
 
 ## Licences
 

@@ -26,6 +26,9 @@ MAP = """<?xml version="1.0"?>
   <tag k="highway" v="tertiary"/><tag k="surface" v="gravel"/><tag k="name" v="Border Road"/></way>
  <way id="33" version="1"><nd ref="20"/><nd ref="21"/>
   <tag k="highway" v="track"/><tag k="surface" v="dirt"/></way>
+ <node id="22" version="1" lat="-37.5005" lon="144.9"/><node id="23" version="1" lat="-37.4995" lon="144.9"/>
+ <way id="34" version="1"><nd ref="22"/><nd ref="20"/><nd ref="23"/>
+  <tag k="highway" v="residential"/></way>
  <relation id="40" version="1"><member type="way" ref="30" role="outer"/>
   <tag k="type" v="boundary"/><tag k="boundary" v="administrative"/><tag k="ISO3166-2" v="AU-VIC"/></relation>
  <relation id="41" version="1"><member type="way" ref="31" role="outer"/>
@@ -52,8 +55,10 @@ class ExtractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(osm, "STATES", ["vic", "sa"]):
             path = Path(folder) / "map.osm"
             path.write_text(MAP)
-            files = osm.extract(path)
+            files = osm.extract(path, [(-37.5001, 144.9001)])
 
+        # An unnamed road still counts, and only places near a light are listed.
+        self.assertEqual(files["au/junctions.json"], (1, {"centres": [(-37.5, 144.9)], "joined": [(-37.5, 144.9)]}))
         self.assertEqual([item["id"] for item in files["au/vic/speed_bumps.json"][1]], ["node/10"])
         self.assertEqual([item["kind"] for item in files["au/sa/speed_bumps.json"][1]], ["cushion"])
 

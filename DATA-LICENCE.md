@@ -7,8 +7,12 @@ Each file's source and licence is also listed in `v1/manifest.json`.
 under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 These files are extracts of OpenStreetMap and are shared under the same licence.
 
+**Traffic lights and junctions:** also available under the Open Database License.
+Junctions come from OpenStreetMap, and lights from the government sources below are
+moved to the middle of the nearest one.
+
 **Everything else** is adapted from government open data (reformatted, with some
-entries left out):
+entries left out). Traffic lights are listed here too, for their original source:
 
 | Data | Source | Licence |
 |---|---|---|

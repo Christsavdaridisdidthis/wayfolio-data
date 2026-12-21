@@ -15,6 +15,7 @@ import shapely
 
 from .cameras import camera
 from .common import STATES, USER_AGENT, SourceError, fetch
+from .junctions import Junctions
 
 EXTRACT_URL = "https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf"
 CAMERA_STATES = ["qld", "wa", "sa", "tas", "nt"]
@@ -25,6 +26,9 @@ ROADS = {
     for kind in ("trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "road")
     for suffix in ("", "_link")
 }
+# Roads whose crossings can have traffic lights. Turning lanes and ramps are left
+# out, so they don't pull a junction's middle to one side.
+JUNCTION_ROADS = {road for road in ROADS if not road.endswith("_link")} | {"living_street"}
 UNSEALED = {"unpaved", "gravel", "fine_gravel", "dirt", "earth", "ground", "sand", "compacted", "mud", "clay"}
 ENFORCEMENT = re.compile("traffic_signals|red_light_camera|maxspeed|average_speed")
 
@@ -147,8 +151,9 @@ def pack_roads(lines: list[list[tuple[float, float]]]) -> bytes:
     return packer.compress(numpy.concatenate(values).tobytes()) + packer.flush()
 
 
-def extract(path: Path) -> dict[str, tuple[int, object]]:
-    """Reads the extract into {file name: (count, contents)}."""
+def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tuple[int, object]]:
+    """Reads the extract into {file name: (count, contents)}. Only junctions near
+    `lights` are kept."""
     shapes = state_shapes(path)
     for shape in shapes.values():
         shapely.prepare(shape)
@@ -163,6 +168,7 @@ def extract(path: Path) -> dict[str, tuple[int, object]]:
     cameras: list[tuple[int, dict, tuple[float, float]]] = []
     roads: list[list[tuple[float, float]]] = []
     nearest: NearestRoads | None = None
+    junctions = Junctions(lights)
 
     items = osmium.FileProcessor(str(path), osmium.osm.NODE | osmium.osm.WAY).with_locations()
     for item in items.with_filter(osmium.filter.KeyFilter("highway", "traffic_calming", "enforcement")):
@@ -180,11 +186,15 @@ def extract(path: Path) -> dict[str, tuple[int, object]]:
         nearest = nearest or NearestRoads([place for _, _, place in cameras])
         unsealed = tags.get("highway") in ROADS and tags.get("surface") in UNSEALED
         name = tags.get("name") if "highway" in tags else None
-        if not (unsealed or name or bump in BUMPS):
+        crosses = tags.get("highway") in JUNCTION_ROADS
+        if not (unsealed or name or crosses or bump in BUMPS):
             continue
-        line = [(node.lon, node.lat) for node in item.nodes if node.location.valid()]
-        if not line:
+        points = [(node.ref, node.lon, node.lat) for node in item.nodes if node.location.valid()]
+        if not points:
             continue
+        line = [point[1:] for point in points]
+        if crosses:
+            junctions.add(name or f"way/{item.id}", points)
         if bump in BUMPS:
             longitudes, latitudes = zip(*line)
             middle = ((min(latitudes) + max(latitudes)) / 2, (min(longitudes) + max(longitudes)) / 2)
@@ -194,7 +204,8 @@ def extract(path: Path) -> dict[str, tuple[int, object]]:
         if name:
             nearest.add(name, line)
 
-    files: dict[str, tuple[int, object]] = {}
+    middles = junctions.middles()
+    files: dict[str, tuple[int, object]] = {"au/junctions.json": (len(middles["centres"]), middles)}
     ends = [
         [(line[position][1], line[position][0]) for line in roads]
         for position in (0, -1)

@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-20T20:08:40+00:00",
+  "generated": "2026-12-21T04:33:13+00:00",
   "files": {
     "au/act/cameras.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 962,
       "bytes": 199522,
       "sha256": "5239235449f1ca77ee61acb78aab0a158def7e50006584c5b67adb50494d1ee2",
@@ -11,7 +11,7 @@
       "link": "https://www.data.act.gov.au/d/426s-vdu4"
     },
     "au/act/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 551,
       "bytes": 54334,
       "sha256": "362f9301e92e4bc8288c465dac0f3379f318be4dc753a63e33854b955168d171",
@@ -20,16 +20,16 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/act/traffic_lights.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 402,
-      "bytes": 62248,
-      "sha256": "3b8c378108c0260e8d83b971c4a5532540d121606f644f9b51e08f6228bfffd6",
-      "source": "ACT Government",
-      "licence": "CC BY 4.0",
+      "bytes": 58224,
+      "sha256": "82b02fd0f3482630e2bd1d6f77264f44790b64b2bb8c2eb0d00f85742b64a459",
+      "source": "ACT Government; positions adjusted with OpenStreetMap contributors",
+      "licence": "ODbL 1.0, includes CC BY 4.0 data",
       "link": "https://www.data.act.gov.au/d/vfff-rg6q"
     },
     "au/act/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 131,
       "bytes": 7062,
       "sha256": "f1a219a7af60ad78546563101c082382b7a94f6b6c9fd03b59280de1ad50b2df",
@@ -37,8 +37,17 @@
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
+    "au/junctions.json": {
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 40959,
+      "bytes": 1922061,
+      "sha256": "07df7053e44b640288c5e71c3f6af5e3b50f9c1c7c70cc6fe21746acdca83e7f",
+      "source": "OpenStreetMap contributors",
+      "licence": "ODbL 1.0",
+      "link": "https://www.openstreetmap.org/copyright"
+    },
     "au/nsw/cameras.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 348,
       "bytes": 105971,
       "sha256": "5bfc5c7e0209c9a4494bc121d73196e4c12866032594b6e33411ea3b28faa922",
@@ -47,34 +56,34 @@
       "link": "https://opendata.transport.nsw.gov.au/data/dataset/nsw-speed-cameras"
     },
     "au/nsw/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 6492,
-      "bytes": 637924,
-      "sha256": "c2132ed0cb607ea88e52de88050fd9992faae68bdb07b8db3da8e04e153e6b6b",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 6493,
+      "bytes": 638023,
+      "sha256": "662c5f786eaae9dd3d3ae29b0d2b640f218993f5f1db05b941bc10d39cebc7d8",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nsw/traffic_lights.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 3867,
-      "bytes": 398673,
-      "sha256": "85694e0ca9b858c514523e28a920ac44665d6393dec98d1a606c6321a79d6936",
-      "source": "Transport for NSW",
-      "licence": "CC BY 3.0 AU",
+      "bytes": 343619,
+      "sha256": "f5fce0c9527581bd7236c77fb96a6e7ed1c9ea002345a592ddb4f23b625db629",
+      "source": "Transport for NSW; positions adjusted with OpenStreetMap contributors",
+      "licence": "ODbL 1.0, includes CC BY 3.0 AU data",
       "link": "https://portal.data.nsw.gov.au/arcgis/rest/services/Hosted/TFNSW_TrafficLights/FeatureServer"
     },
     "au/nsw/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 36533,
-      "bytes": 1428175,
-      "sha256": "2952387b9f56baddc617413f627e13f64c06a885ffcf8a393071a762c329c97a",
+      "bytes": 1428363,
+      "sha256": "35f4b5193e91d43a13bbb58c97401418390f753ad386efc37c852d6d3c491c76",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nt/cameras.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 20,
       "bytes": 4494,
       "sha256": "20b037ed9e87824f27e32b6afc2bf3edcfcd007e770ca3fb6d76b25d597d4900",
@@ -83,7 +92,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nt/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 136,
       "bytes": 13242,
       "sha256": "759553ef2f2d0a4d2106974850a343ded72bcb012336c6aeaf84f17183d4588a",
@@ -92,16 +101,16 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nt/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 3003,
-      "bytes": 217755,
-      "sha256": "e2315544ee7bdbcf24e4b654a21fa0b1c0b6c209afedaf2b779d3df03cba3285",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 3002,
+      "bytes": 217651,
+      "sha256": "026d0bc3746af6780da30997985189357ab9a1a1c34713393a29907fd5d156a2",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/qld/cameras.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 85,
       "bytes": 16878,
       "sha256": "3e99ce689a66dc022ec6537a54c5f07cd9e982d45e907ec77a5ee6da60528a76",
@@ -110,7 +119,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/qld/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 3846,
       "bytes": 377595,
       "sha256": "76f79c3b0b8bb17c08419dd90ce9ab94c5543c00c09392086b56e9da48841551",
@@ -119,25 +128,25 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/qld/traffic_lights.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 1020,
-      "bytes": 88965,
-      "sha256": "002b5670357238ec122f6bf41b97f16fdebb19184af841ee3b6bf20e07f283d7",
-      "source": "Brisbane City Council",
-      "licence": "CC BY 4.0",
+      "bytes": 75537,
+      "sha256": "60633b65340915f88241753cf526ab2ac69c050f36464a926f0fa8595e4ab052",
+      "source": "Brisbane City Council; positions adjusted with OpenStreetMap contributors",
+      "licence": "ODbL 1.0, includes CC BY 4.0 data",
       "link": "https://data.brisbane.qld.gov.au/explore/dataset/traffic-management-signal-locations"
     },
     "au/qld/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 23685,
-      "bytes": 1043465,
-      "sha256": "52ad90171e00fe09e116caacdf7676b47d02eee58335c1b138e0eb631fb09bf2",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 23687,
+      "bytes": 1042808,
+      "sha256": "b8ff584f44704ad42d2accf59f87b582476f8d4c2051682943b4fcda2878a73d",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/sa/cameras.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 167,
       "bytes": 41110,
       "sha256": "b3684e3522bd186ce0ff79062b77eb3a99e36087f1e848673909e0fa63141f03",
@@ -146,7 +155,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/sa/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 1212,
       "bytes": 117914,
       "sha256": "fccb524668bc3b191d49bd461e859240e175b7ab297b29a8e9e1c03b10ea207d",
@@ -155,25 +164,25 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/sa/traffic_lights.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 953,
-      "bytes": 113359,
-      "sha256": "4e0185fdef958761efcff0f7273c25a14792546f233b4a00ed382729ae355690",
-      "source": "Department for Infrastructure and Transport, South Australia",
-      "licence": "CC BY 3.0 AU",
+      "bytes": 102845,
+      "sha256": "09e40d76aef7fcf3043da930081d541419dcc5cb980b259c9132b1ee8b9e4039",
+      "source": "Department for Infrastructure and Transport, South Australia; positions adjusted with OpenStreetMap contributors",
+      "licence": "ODbL 1.0, includes CC BY 3.0 AU data",
       "link": "https://www.dptiapps.com.au/dataportal"
     },
     "au/sa/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 18672,
-      "bytes": 606428,
-      "sha256": "df18a62e1c4ef28cc934a1b710feb5a6eaeb6041c833c894fef6c3e7d7c410bf",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 18676,
+      "bytes": 606500,
+      "sha256": "a45a66b09f6b5150313b13b99568f126c50fd6b0b021702dd7bb9abde9f4d2ec",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/tas/cameras.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 11,
       "bytes": 2264,
       "sha256": "6a1ae9dc981d8c45dc57d45c1e6516f91e5b221af32ec118ee0e5b9c76ab61f3",
@@ -182,7 +191,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/tas/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 432,
       "bytes": 42330,
       "sha256": "18317315d0e83072ef96066534f9a9c0a89d7809237a736f28445935650acf5b",
@@ -191,16 +200,16 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/tas/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 7415,
-      "bytes": 310899,
-      "sha256": "e783cb8fb8c25f8e7d5a72d97c320500a537429afae7741e34effb74ff278a93",
+      "bytes": 310893,
+      "sha256": "e6e9b39e087727549b69577f8bd63567b9b9d611568795c46c27b9a0b4c855f6",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/vic/cameras.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 351,
       "bytes": 289400,
       "sha256": "8b04445194cede00cd67cbee96af06c59394bb2e6cd91925ab3eff852a3a1694",
@@ -209,34 +218,34 @@
       "link": "https://discover.data.vic.gov.au/dataset/road-safety-camera-network-fixed-camera-locations"
     },
     "au/vic/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 12828,
-      "bytes": 1258032,
-      "sha256": "5c57c9bacb5a73011072b483e6124f5653eafa3c68f5a95246b8311f6d348744",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 12829,
+      "bytes": 1258131,
+      "sha256": "493a525ad33dd6f009c69047b4d4830439189c53e8391e870c2a9b504e217a4e",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/vic/traffic_lights.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 3399,
-      "bytes": 286102,
-      "sha256": "1f39e77f7c825e86a834ba0dd58fd45b390efa3accf99d6cbc2784af93804576",
-      "source": "Department of Transport and Planning, Victoria",
-      "licence": "CC BY 4.0",
+      "bytes": 286161,
+      "sha256": "00d22c1b7e2fb9dfd00a04488560e7ab80bd84967e293c1fed22f8e21b4a9991",
+      "source": "Department of Transport and Planning, Victoria; positions adjusted with OpenStreetMap contributors",
+      "licence": "ODbL 1.0, includes CC BY 4.0 data",
       "link": "https://opendata.transport.vic.gov.au/dataset/victorian-traffic-signals"
     },
     "au/vic/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 41996,
-      "bytes": 1084232,
-      "sha256": "bc0ec61d0fed263a12e9228a8185cbcc8709f749e61856988e7ee4c6e48fe84a",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 41995,
+      "bytes": 1084210,
+      "sha256": "9ea6930c3d404c5f8ffd57ddb0e1e384216aa8b449b2a4c2c8dd43d772076736",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/wa/cameras.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 112,
       "bytes": 24935,
       "sha256": "da2277aefbd087aab7e3a82ba64b02885ccf272f40ee2d01448eeedc0454aa29",
@@ -245,28 +254,28 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/wa/speed_bumps.json": {
-      "updated": "2026-12-19T10:40:32+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 1320,
-      "bytes": 128642,
-      "sha256": "2260021f96824b2e6f6fb670d0da3a9383fd52dabf6c6f5b3d11903e7d790673",
+      "bytes": 128644,
+      "sha256": "3b424425d7fe6798289075ddd3977898112de88b969b0111ff34625771e12801",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/wa/traffic_lights.json": {
-      "updated": "2026-12-20T20:08:40+00:00",
+      "updated": "2026-12-21T04:33:13+00:00",
       "count": 1129,
-      "bytes": 124016,
-      "sha256": "e9124e036e7f5bfc692f22a147d929775d344a9d8f8225a35278ddd39f67b036",
-      "source": "Main Roads Western Australia",
-      "licence": "CC BY 4.0",
+      "bytes": 111784,
+      "sha256": "680bc9e8cdcb62dbff0698ea4d2918cdecb4bdb2303ab0fa4ec8f5abbc502a7a",
+      "source": "Main Roads Western Australia; positions adjusted with OpenStreetMap contributors",
+      "licence": "ODbL 1.0, includes CC BY 4.0 data",
       "link": "https://www.mainroads.wa.gov.au"
     },
     "au/wa/unsealed_roads.bin": {
-      "updated": "2026-12-19T10:40:32+00:00",
-      "count": 17696,
-      "bytes": 700976,
-      "sha256": "720d461f421cc8b20a361f39bf792b2c008450ba0f125737d6cdd065b09ea983",
+      "updated": "2026-12-21T04:33:13+00:00",
+      "count": 17686,
+      "bytes": 700719,
+      "sha256": "56d4c369dd709de0ed6f48faef0408a09f2a4c073b3937a628e835b08f5c320a",
       "source": "OpenStreetMap contributors",
       "licence": "ODbL 1.0",
       "link": "https://www.openstreetmap.org/copyright"

@@ -13,7 +13,8 @@ VIC_URL = (
     "https://www.vic.gov.au/api/tide/elasticsearch/"
     "content-vic__production__sdp_data_pipelines_scl/_search"
 )
-ACT_URL = "https://www.data.act.gov.au/resource/426s-vdu4.json"
+# Without a limit only the first 1,000 rows come, which leaves out every fixed camera.
+ACT_URL = "https://www.data.act.gov.au/resource/426s-vdu4.json?$limit=50000"
 NSW_FILES = "https://opendata.transport.nsw.gov.au/data/dataset/fb34bd89-443a-448c-a4a5-7c8caab70c44/resource"
 NSW_RED_LIGHT_URL = f"{NSW_FILES}/debd70a9-f9f4-471c-81ae-c84098576ea6/download/red-light-speed-cameras_1.csv"
 NSW_FIXED_URL = f"{NSW_FILES}/bcf2f6f4-ecfb-40e1-a807-0d5eb5f51507/download/fixed-speed-cameras_1.csv"
@@ -76,6 +77,11 @@ def parse_act(rows: list[dict]) -> list[dict]:
             words = parts[-2].split(" ")
             suburb = " ".join(words[1:]) if len(words) >= 2 else parts[-2]
         kind = text(row.get("camera_type")) or "Road Safety Camera"
+        # Fixed cameras are listed in capitals, and without a suburb.
+        if description.isupper():
+            description = re.sub(r"\b(Between|And|Near)\b", lambda word: word[0].lower(), description.title())
+            parts = [part.strip() for part in description.split(",")]
+            suburb = "Canberra"
         cameras.append(camera(
             identifier, place, "act",
             name=description or kind,

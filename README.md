@@ -46,12 +46,20 @@ which downloads about 1 GB. Without it, traffic lights are only renewed if
 ## Offline maps
 
 A separate monthly job, **Update offline maps**, splits a map of Australia into
-about 4,000 small files that the app downloads by area. It reads only Australia's
+about 6,000 small files that the app downloads by area. It reads only Australia's
 part of [Protomaps](https://docs.protomaps.com/basemaps/downloads)' daily
 OpenStreetMap build, and publishes to its own site. To try a small area:
 
 ```sh
 python3 -m wayfolio_data.offline_maps --out maps/public/v1 --box 146.8,-36.9,147.1,-36.65
+```
+
+The same job makes the road files that the app works out offline routes with, about
+10,000 of them (360 MB), from the OpenStreetMap extract. It needs `pyvalhalla` and
+Python 3.12 or later:
+
+```sh
+python3 -m wayfolio_data.offline_roads --out maps/public/v1 --extract australia.osm.pbf
 ```
 
 ## Licences

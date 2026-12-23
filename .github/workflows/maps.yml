@@ -7,7 +7,12 @@ on:
   # When how they're made changes.
   push:
     branches: [main]
-    paths: [.github/workflows/maps.yml, maps/**, wayfolio_data/offline_maps.py, wayfolio_data/tiles.py]
+    paths:
+      - .github/workflows/maps.yml
+      - maps/**
+      - wayfolio_data/offline_maps.py
+      - wayfolio_data/offline_roads.py
+      - wayfolio_data/tiles.py
   workflow_dispatch:
 
 permissions:
@@ -29,6 +34,10 @@ jobs:
           node-version: 24
       # Stops before publishing if there are too few files. The last maps stay online.
       - run: python -m wayfolio_data.offline_maps --out maps/public/v1
+      # Roads for offline directions. Published together, as each publish replaces
+      # everything on the site.
+      - run: python -m pip install pyvalhalla==3.9.3 -r requirements.txt
+      - run: python -m wayfolio_data.offline_roads --out maps/public/v1
       - name: Publish to Cloudflare
         working-directory: maps
         env:

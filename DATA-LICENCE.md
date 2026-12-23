@@ -14,6 +14,9 @@ moved to the middle of the nearest one.
 **Offline maps:** © OpenStreetMap contributors, under the Open Database License. Map
 squares by [Protomaps](https://protomaps.com), with some layers left out.
 
+**Offline directions:** © OpenStreetMap contributors, under the Open Database License.
+Road squares made with [Valhalla](https://github.com/valhalla/valhalla).
+
 **Everything else** is adapted from government open data (reformatted, with some
 entries left out). Traffic lights are listed here too, for their original source:
 

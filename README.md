@@ -51,7 +51,7 @@ part of [Protomaps](https://docs.protomaps.com/basemaps/downloads)' daily
 OpenStreetMap build, and publishes to its own site. To try a small area:
 
 ```sh
-python3 -m wayfolio_data.offline_maps --out maps/public --box 146.8,-36.9,147.1,-36.65
+python3 -m wayfolio_data.offline_maps --out maps/public/v1 --box 146.8,-36.9,147.1,-36.65
 ```
 
 ## Licences

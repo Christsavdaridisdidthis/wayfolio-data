@@ -1,10 +1,12 @@
 """Splits a map of Australia into small files that the app downloads by area.
 
-    python -m wayfolio_data.offline_maps --out maps/public
+    python -m wayfolio_data.offline_maps --out maps/public/v1
 
 Squares are numbered as web maps do. Each file holds one square of zoom level 10,
 about 30 km wide, with everything inside it down to level 14. "Wide" files hold one
 square of level 6 with levels 6 to 9, for when the map is zoomed out.
+
+Released apps read v1, so a change of format needs a new folder.
 """
 
 from __future__ import annotations
@@ -162,7 +164,7 @@ def newest(today: date | None = None) -> tuple[date, TileFile]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path("maps/public"))
+    parser.add_argument("--out", type=Path, default=Path("maps/public/v1"))
     parser.add_argument("--box", help="west,south,east,north, to try a small area")
     options = parser.parse_args()
     box = tuple(map(float, options.box.split(","))) if options.box else AUSTRALIA

@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 24
       # Stops before publishing if there are too few files. The last maps stay online.
-      - run: python -m wayfolio_data.offline_maps --out maps/public
+      - run: python -m wayfolio_data.offline_maps --out maps/public/v1
       - name: Publish to Cloudflare
         working-directory: maps
         env:

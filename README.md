@@ -43,6 +43,17 @@ The results go in `public/`. Leave out `--osm never` to include OpenStreetMap,
 which downloads about 1 GB. Without it, traffic lights are only renewed if
 `--site` gives a published site to take the junctions from.
 
+## Offline maps
+
+A separate monthly job, **Update offline maps**, splits a map of Australia into
+about 4,000 small files that the app downloads by area. It reads only Australia's
+part of [Protomaps](https://docs.protomaps.com/basemaps/downloads)' daily
+OpenStreetMap build, and publishes to its own site. To try a small area:
+
+```sh
+python3 -m wayfolio_data.offline_maps --out maps/public --box 146.8,-36.9,147.1,-36.65
+```
+
 ## Licences
 
 See [DATA-LICENCE.md](DATA-LICENCE.md).

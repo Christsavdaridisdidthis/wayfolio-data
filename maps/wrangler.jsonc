@@ -1,0 +1,9 @@
+{
+  // Offline map files, apart from the other data so that each can be published
+  // without the other. Plain files only: no Worker code runs.
+  "name": "wayfolio-maps",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  // The app uses this address.
+  "routes": [{ "pattern": "wayfoliomaps.chrisdidthis.net", "custom_domain": true }]
+}

@@ -1,0 +1,37 @@
+name: Update offline maps
+
+on:
+  schedule:
+    # The 3rd of each month, about 4 am in Melbourne.
+    - cron: "43 17 2 * *"
+  # When how they're made changes.
+  push:
+    branches: [main]
+    paths: [.github/workflows/maps.yml, maps/**, wayfolio_data/offline_maps.py, wayfolio_data/tiles.py]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update-maps
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Stops before publishing if there are too few files. The last maps stay online.
+      - run: python -m wayfolio_data.offline_maps --out maps/public
+      - name: Publish to Cloudflare
+        working-directory: maps
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy

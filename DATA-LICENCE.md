@@ -11,6 +11,9 @@ These files are extracts of OpenStreetMap and are shared under the same licence.
 Junctions come from OpenStreetMap, and lights from the government sources below are
 moved to the middle of the nearest one.
 
+**Offline maps:** © OpenStreetMap contributors, under the Open Database License. Map
+squares by [Protomaps](https://protomaps.com), with some layers left out.
+
 **Everything else** is adapted from government open data (reformatted, with some
 entries left out). Traffic lights are listed here too, for their original source:
 

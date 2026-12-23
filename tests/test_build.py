@@ -114,6 +114,7 @@ class AlertTests(unittest.TestCase):
 
     def test_names_the_junctions(self):
         self.assertEqual(alert.label("au/junctions.json"), "Road junctions")
+        self.assertEqual(alert.label("au/tunnels.json"), "Road tunnels")
 
     def test_is_silent_when_all_is_well(self):
         self.assertIsNone(alert.message({"total": 30, "stopped": None, "problems": []}, True, "log"))

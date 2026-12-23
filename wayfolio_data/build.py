@@ -43,6 +43,7 @@ LIGHTS = {f"au/{state}/traffic_lights.json": job for state, job in lights.FETCHE
 JUNCTIONS = "au/junctions.json"
 OSM_FILES = [
     JUNCTIONS,
+    "au/tunnels.json",
     *[f"au/{state}/{name}" for state in STATES for name in ("speed_bumps.json", "unsealed_roads.bin")],
     *[f"au/{state}/cameras.json" for state in STATES if state not in cameras.FETCHERS],
 ]

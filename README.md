@@ -10,6 +10,7 @@ state to Cloudflare.
 | `v1/au/<state>/cameras.json` | Road safety cameras | Weekly (VIC, NSW, ACT), otherwise every four weeks |
 | `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT), moved to the middle of their junctions | Weekly |
 | `v1/au/junctions.json` | Middles of the junctions near traffic lights | Every four weeks |
+| `v1/au/tunnels.json` | Lines of the main road tunnels, so bumps on the streets above aren't counted | Every four weeks |
 | `v1/au/<state>/speed_bumps.json` | Speed bumps, humps and cushions | Every four weeks |
 | `v1/au/<state>/unsealed_roads.bin` | Dirt and gravel roads, compressed | Every four weeks |
 

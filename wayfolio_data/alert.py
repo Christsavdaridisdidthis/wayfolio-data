@@ -21,6 +21,8 @@ NAMES = {
 def label(name: str) -> str:
     if name == "au/junctions.json":
         return "Road junctions"
+    if name == "au/tunnels.json":
+        return "Road tunnels"
     _, state, file = name.split("/")
     return f"{state.upper()} {NAMES[file]}"
 

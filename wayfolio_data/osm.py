@@ -16,6 +16,7 @@ import shapely
 from .cameras import camera
 from .common import STATES, USER_AGENT, SourceError, fetch
 from .junctions import Junctions
+from .tunnels import is_tunnel, tunnels
 
 EXTRACT_URL = "https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf"
 CAMERA_STATES = ["qld", "wa", "sa", "tas", "nt"]
@@ -169,6 +170,7 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
     roads: list[list[tuple[float, float]]] = []
     nearest: NearestRoads | None = None
     junctions = Junctions(lights)
+    tunnel_ways: dict[int, list[tuple[int, float, float]]] = {}
 
     items = osmium.FileProcessor(str(path), osmium.osm.NODE | osmium.osm.WAY).with_locations()
     for item in items.with_filter(osmium.filter.KeyFilter("highway", "traffic_calming", "enforcement")):
@@ -187,12 +189,15 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
         unsealed = tags.get("highway") in ROADS and tags.get("surface") in UNSEALED
         name = tags.get("name") if "highway" in tags else None
         crosses = tags.get("highway") in JUNCTION_ROADS
-        if not (unsealed or name or crosses or bump in BUMPS):
+        tunnel = is_tunnel(tags)
+        if not (unsealed or name or crosses or tunnel or bump in BUMPS):
             continue
         points = [(node.ref, node.lon, node.lat) for node in item.nodes if node.location.valid()]
         if not points:
             continue
         line = [point[1:] for point in points]
+        if tunnel and len(points) > 1:
+            tunnel_ways[item.id] = points
         if crosses:
             junctions.add(name or f"way/{item.id}", points)
         if bump in BUMPS:
@@ -205,7 +210,11 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
             nearest.add(name, line)
 
     middles = junctions.middles()
-    files: dict[str, tuple[int, object]] = {"au/junctions.json": (len(middles["centres"]), middles)}
+    found_tunnels = tunnels(tunnel_ways)
+    files: dict[str, tuple[int, object]] = {
+        "au/junctions.json": (len(middles["centres"]), middles),
+        "au/tunnels.json": (len(found_tunnels), found_tunnels),
+    }
     ends = [
         [(line[position][1], line[position][0]) for line in roads]
         for position in (0, -1)

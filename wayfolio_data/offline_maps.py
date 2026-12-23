@@ -17,9 +17,10 @@ import gzip
 import hashlib
 import json
 import math
+import multiprocessing
 import sqlite3
 import sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -40,6 +41,7 @@ UNUSED = {b"buildings", b"pois", b"boundaries"}
 FEWEST_FILES = 2_500
 # Cloudflare's limits are 20,000 files of 25 MiB.
 MOST_FILES, LARGEST_FILE = 19_000, 25 * 1024 * 1024
+GROUP = 48
 
 
 def square(z: int, longitude: float, latitude: float) -> tuple[int, int]:
@@ -130,20 +132,22 @@ def build(get, folder: Path, box=AUSTRALIA, day: date | None = None, log=lambda 
     for old in folder.glob("map-*"):
         old.unlink()
     files = {}
-    with ProcessPoolExecutor() as pool:
+    # A fresh start for each process, as copying one with threads can lock up.
+    fresh = multiprocessing.get_context("spawn")
+    with ThreadPoolExecutor(8) as readers, ProcessPoolExecutor(mp_context=fresh) as writers:
         for first, last in (WIDE, DETAIL):
             wanted = squares(first, box)
-            waiting = []
-            for count, key in enumerate(wanted, 1):
-                tiles = get(within(key, last))
-                if tiles:
-                    waiting.append(pool.submit(write, folder, key, tiles))
-                # Keeps memory use level.
-                if len(waiting) >= 32 or count == len(wanted):
-                    files.update(entry for job in waiting if (entry := job.result()))
-                    waiting = []
-                if count % 500 == 0:
-                    log(f"level {first}: {count} of {len(wanted)}, {len(files)} files")
+            # In groups, to keep memory use level.
+            for start in range(0, len(wanted), GROUP):
+                group = wanted[start : start + GROUP]
+                jobs = [
+                    writers.submit(write, folder, key, tiles)
+                    for key, tiles in zip(group, readers.map(lambda key: get(within(key, last)), group))
+                    if tiles
+                ]
+                files.update(entry for job in jobs if (entry := job.result()))
+                if start // GROUP % 10 == 0:
+                    log(f"level {first}: {start + len(group)} of {len(wanted)}, {len(files)} files")
     index = {"date": (day or date.today()).isoformat(), "credit": CREDIT, "files": dict(sorted(files.items()))}
     (folder / "map-index.json").write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False))
     return index

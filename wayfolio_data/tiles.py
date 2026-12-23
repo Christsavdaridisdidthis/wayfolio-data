@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import bisect
 import gzip
+import http.client
 import struct
-import urllib.request
+import threading
+import time
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 from .common import USER_AGENT, SourceError
@@ -41,22 +44,35 @@ def tile_id(z: int, x: int, y: int) -> int:
     return (4**z - 1) // 3 + distance
 
 
+connections = threading.local()
+
+
 def fetch_range(url: str, start: int, length: int, attempts: int = 4) -> bytes:
+    """Each thread keeps its connection open, as there are thousands of requests."""
+    host, path = urllib.parse.urlsplit(url)[1:3]
     problem = ""
-    for _ in range(attempts):
-        request = urllib.request.Request(
-            url, headers={"User-Agent": USER_AGENT, "Range": f"bytes={start}-{start + length - 1}"}
-        )
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(2 * attempt)
+        known = connections.__dict__.setdefault("open", {})
+        connection = known.pop(host, None) or http.client.HTTPSConnection(host, timeout=90)
         try:
-            with urllib.request.urlopen(request, timeout=90) as response:
-                if response.status != 206:
-                    raise SourceError("the map source ignored a request for part of its file")
+            connection.request(
+                "GET", path, headers={"User-Agent": USER_AGENT, "Range": f"bytes={start}-{start + length - 1}"}
+            )
+            response = connection.getresponse()
+            if response.status == 206:
                 data = response.read()
-            if len(data) == length:
-                return data
-            problem = "part of the map file was cut short"
-        except OSError as error:
+                if len(data) == length:
+                    known[host] = connection
+                    return data
+                problem = "part of the map file was cut short"
+            else:
+                # Not read, as it could be the whole file.
+                problem = f'the map file returned "{response.status} {response.reason}"'
+        except (OSError, http.client.HTTPException) as error:
             problem = f"couldn't download part of the map file ({error})"
+        connection.close()
     raise SourceError(problem)
 
 
@@ -69,9 +85,10 @@ class TileFile:
     # Open sea is the same few squares over and over.
     SMALL, KEPT = 2_000, 5_000
 
-    def __init__(self, read, threads: int = 6):
+    def __init__(self, read, threads: int = 12):
         self.read = read
         self.pool = ThreadPoolExecutor(threads)
+        self.lock = threading.Lock()
         header = read(0, 16_384)
         if header[:8] != b"PMTiles\x03" or header[97:99] != b"\x02\x02" or header[99] != 1:
             raise SourceError("the map file isn't in the expected format")
@@ -112,9 +129,10 @@ class TileFile:
             return None
         entry = self.root[index]
         if entry[1] == 0:
-            if index not in self.loaded:
-                entries = self.directory(self.read(self.leaves + entry[3], entry[2]))
-                self.loaded[index] = ([each[0] for each in entries], entries)
+            with self.lock:
+                if index not in self.loaded:
+                    entries = self.directory(self.read(self.leaves + entry[3], entry[2]))
+                    self.loaded[index] = ([each[0] for each in entries], entries)
             starts, entries = self.loaded[index]
             place = bisect.bisect_right(starts, tile) - 1
             if place < 0:

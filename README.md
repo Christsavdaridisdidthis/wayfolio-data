@@ -11,6 +11,7 @@ state to Cloudflare.
 | `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT), moved to the middle of their junctions | Weekly |
 | `v1/au/junctions.json` | Middles of the junctions near traffic lights | Every four weeks |
 | `v1/au/tunnels.json` | Lines of the main road tunnels, so bumps on the streets above aren't counted | Every four weeks |
+| `v1/au/points.json` | Points added by hand, such as sound cameras, and wrong ones to hide | When **Publish points** is run |
 | `v1/au/<state>/speed_bumps.json` | Speed bumps, humps and cushions | Every four weeks |
 | `v1/au/<state>/unsealed_roads.bin` | Dirt and gravel roads, compressed | Every four weeks |
 
@@ -43,6 +44,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 The results go in `public/`. Leave out `--osm never` to include OpenStreetMap,
 which downloads about 1 GB. Without it, traffic lights are only renewed if
 `--site` gives a published site to take the junctions from.
+
+## Points added by hand
+
+Points are approved on Wayfolio's own page, then put online with **Actions → Publish points →
+Run workflow**. It publishes only that file, and keeps a copy in `points/points.json`. If far fewer
+points are left than before, it stops unless **Publish even if far fewer points are left than
+before** is ticked.
 
 ## Offline maps
 

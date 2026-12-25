@@ -1,0 +1,11 @@
+{
+  // Wayfolio's own points, apart from the other data so that publishing one pin
+  // doesn't republish everything. Plain files only: no Worker code runs, so
+  // requests are free.
+  "name": "wayfolio-points",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  // Answers this one address in front of the main data site.
+  "routes": [{ "pattern": "wayfoliodata.chrisdidthis.net/v1/au/points.json*", "zone_name": "chrisdidthis.net" }],
+  "workers_dev": false
+}

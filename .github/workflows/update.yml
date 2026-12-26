@@ -2,8 +2,8 @@ name: Update data
 
 on:
   schedule:
-    # Mondays, about 3 am in Melbourne. OpenStreetMap data is only renewed
-    # when it's four weeks old.
+    # Mondays, about 3 am in Melbourne. OpenStreetMap data is renewed
+    # too, unless a run in the past six days already did.
     - cron: "17 16 * * 0"
   workflow_dispatch:
     inputs:

@@ -21,7 +21,8 @@ from .common import STATES, SourceError, fetch, unique
 from .junctions import centre_lights
 
 ROOT = Path(__file__).parent.parent
-OSM_INTERVAL = timedelta(days=27)
+# A day short of a week, as scheduled runs can start late.
+OSM_INTERVAL = timedelta(days=6)
 # A new file with less than this share of the last one's entries is suspect.
 SMALLEST_SHARE = 0.7
 

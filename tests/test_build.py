@@ -87,13 +87,13 @@ class BuildTests(unittest.TestCase):
         with self.assertRaises(SourceError):
             self.build("next", START).restore(self.site)
 
-    def test_openstreetmap_is_due_every_four_weeks(self):
+    def test_openstreetmap_is_due_every_week(self):
         build = self.build("osm", START)
         self.assertTrue(build.osm_is_due())
         build.collect_osm(lambda: {name: (200, entries(200)) for name in OSM_FILES})
-        build.now = START + timedelta(days=21)
+        build.now = START + timedelta(days=5)
         self.assertFalse(build.osm_is_due())
-        build.now = START + timedelta(days=28)
+        build.now = START + timedelta(days=7, hours=-3)
         self.assertTrue(build.osm_is_due())
 
     def test_one_openstreetmap_failure_covers_all_its_files(self):

@@ -19,6 +19,14 @@ MAP = """<?xml version="1.0"?>
  <node id="12" version="1" lat="-37.5" lon="145.6"><tag k="traffic_calming" v="table"/></node>
  <node id="13" version="1" lat="-37.5" lon="145.2">
   <tag k="highway" v="speed_camera"/><tag k="maxspeed" v="60"/></node>
+ <node id="14" version="1" lat="-37.5" lon="144.6"><tag k="amenity" v="fuel"/><tag k="name" v="BP Test"/>
+  <tag k="brand" v="BP"/><tag k="addr:street" v="Main Road"/><tag k="fuel:diesel" v="yes"/>
+  <tag k="fuel:octane_98" v="no"/></node>
+ <node id="15" version="1" lat="-37.5" lon="144.7"><tag k="amenity" v="charging_station"/>
+  <tag k="access" v="private"/></node>
+ <node id="16" version="1" lat="-37.5" lon="145.7"><tag k="amenity" v="charging_station"/>
+  <tag k="operator" v="Evie"/></node>
+ <node id="17" version="1" lat="-37.5" lon="145.8"><tag k="amenity" v="cafe"/></node>
  <node id="20" version="1" lat="-37.5" lon="144.9"/><node id="21" version="1" lat="-37.5" lon="145.2001"/>
  <way id="30" version="1"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/></way>
  <way id="31" version="1"><nd ref="2"/><nd ref="5"/><nd ref="6"/><nd ref="3"/><nd ref="2"/></way>
@@ -35,6 +43,8 @@ MAP = """<?xml version="1.0"?>
   <tag k="highway" v="motorway"/><tag k="tunnel" v="yes"/></way>
  <way id="37" version="1"><nd ref="20"/><nd ref="21"/>
   <tag k="highway" v="service"/><tag k="tunnel" v="yes"/></way>
+ <way id="38" version="1"><nd ref="22"/><nd ref="20"/><nd ref="23"/><nd ref="22"/>
+  <tag k="amenity" v="fuel"/></way>
  <relation id="40" version="1"><member type="way" ref="30" role="outer"/>
   <tag k="type" v="boundary"/><tag k="boundary" v="administrative"/><tag k="ISO3166-2" v="AU-VIC"/></relation>
  <relation id="41" version="1"><member type="way" ref="31" role="outer"/>
@@ -69,6 +79,16 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(files["au/tunnels.json"], (1, [[-37.5005, 144.9, -37.5, 144.9, -37.4995, 144.9]]))
         self.assertEqual([item["id"] for item in files["au/vic/speed_bumps.json"][1]], ["node/10"])
         self.assertEqual([item["kind"] for item in files["au/sa/speed_bumps.json"][1]], ["cushion"])
+
+        # Fuels nobody has recorded are in neither list. Private chargers are left out.
+        self.assertEqual(files["au/vic/fuel_stations.json"], (2, [
+            {"id": "node/14", "kind": "fuel", "latitude": -37.5, "longitude": 144.6, "name": "BP Test",
+             "brand": "BP", "address": "Main Road", "sells": ["diesel"], "lacks": ["98"]},
+            {"id": "way/38", "kind": "fuel", "latitude": -37.5, "longitude": 144.9, "sells": [], "lacks": []},
+        ]))
+        self.assertEqual(files["au/sa/fuel_stations.json"], (1, [
+            {"id": "node/16", "kind": "charger", "latitude": -37.5, "longitude": 145.7, "name": "Evie", "brand": "Evie"},
+        ]))
 
         # The gravel road crosses the border, so both states get it. The track isn't a road.
         for state in ("vic", "sa"):

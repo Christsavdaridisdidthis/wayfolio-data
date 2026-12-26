@@ -13,6 +13,7 @@ state to Cloudflare.
 | `v1/au/tunnels.json` | Lines of the main road tunnels, so bumps on the streets above aren't counted | Every four weeks |
 | `v1/au/points.json` | Points added by hand, such as sound cameras, and wrong ones to hide | When **Publish points** is run |
 | `v1/au/<state>/speed_bumps.json` | Speed bumps, humps and cushions | Every four weeks |
+| `v1/au/<state>/fuel_stations.json` | Fuel stations and EV chargers, with the fuels known to be sold or not | Every four weeks |
 | `v1/au/<state>/unsealed_roads.bin` | Dirt and gravel roads, compressed | Every four weeks |
 
 ## When something fails

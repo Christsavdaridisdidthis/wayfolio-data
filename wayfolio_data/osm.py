@@ -1,4 +1,4 @@
-"""Speed bumps, dirt roads and cameras from an OpenStreetMap extract."""
+"""Speed bumps, dirt roads, cameras and fuel stations from an OpenStreetMap extract."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import shapely
 
 from .cameras import camera
 from .common import STATES, USER_AGENT, SourceError, fetch
+from .fuel import is_station, station
 from .junctions import Junctions
 from .tunnels import is_tunnel, tunnels
 
@@ -167,13 +168,14 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
 
     bumps: list[tuple[str, str, tuple[float, float]]] = []
     cameras: list[tuple[int, dict, tuple[float, float]]] = []
+    stations: list[tuple[str, dict, tuple[float, float]]] = []
     roads: list[list[tuple[float, float]]] = []
     nearest: NearestRoads | None = None
     junctions = Junctions(lights)
     tunnel_ways: dict[int, list[tuple[int, float, float]]] = {}
 
     items = osmium.FileProcessor(str(path), osmium.osm.NODE | osmium.osm.WAY).with_locations()
-    for item in items.with_filter(osmium.filter.KeyFilter("highway", "traffic_calming", "enforcement")):
+    for item in items.with_filter(osmium.filter.KeyFilter("highway", "traffic_calming", "enforcement", "amenity")):
         tags = item.tags
         bump = tags.get("traffic_calming")
         if item.is_node():
@@ -182,6 +184,8 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
                 bumps.append((f"node/{item.id}", bump, place))
             if tags.get("highway") == "speed_camera" or ENFORCEMENT.search(tags.get("enforcement", "")):
                 cameras.append((item.id, dict(tags), place))
+            if is_station(tags):
+                stations.append((f"node/{item.id}", dict(tags), place))
             continue
 
         # Every node comes before the first way, so all cameras are known now.
@@ -190,7 +194,8 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
         name = tags.get("name") if "highway" in tags else None
         crosses = tags.get("highway") in JUNCTION_ROADS
         tunnel = is_tunnel(tags)
-        if not (unsealed or name or crosses or tunnel or bump in BUMPS):
+        fuel = is_station(tags)
+        if not (unsealed or name or crosses or tunnel or fuel or bump in BUMPS):
             continue
         points = [(node.ref, node.lon, node.lat) for node in item.nodes if node.location.valid()]
         if not points:
@@ -200,10 +205,13 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
             tunnel_ways[item.id] = points
         if crosses:
             junctions.add(name or f"way/{item.id}", points)
-        if bump in BUMPS:
+        if bump in BUMPS or fuel:
             longitudes, latitudes = zip(*line)
             middle = ((min(latitudes) + max(latitudes)) / 2, (min(longitudes) + max(longitudes)) / 2)
-            bumps.append((f"way/{item.id}", bump, middle))
+            if bump in BUMPS:
+                bumps.append((f"way/{item.id}", bump, middle))
+            if fuel:
+                stations.append((f"way/{item.id}", dict(tags), middle))
         if unsealed and len(line) > 1:
             roads.append(line)
         if name:
@@ -230,6 +238,13 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
             if inside
         ]
         files[f"au/{state}/speed_bumps.json"] = (len(found), found)
+
+        found = [
+            station(identifier, place, tags)
+            for (identifier, tags, place), inside in zip(stations, in_state(state, [item[2] for item in stations]))
+            if inside
+        ]
+        files[f"au/{state}/fuel_stations.json"] = (len(found), found)
 
         # A road over a border belongs to both states.
         inside = in_state(state, ends[0]) | in_state(state, ends[1]) | in_state(state, middles)

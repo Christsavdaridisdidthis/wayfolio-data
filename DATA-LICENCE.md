@@ -2,7 +2,7 @@
 
 Each file's source and licence is also listed in `v1/manifest.json`.
 
-**Speed bumps, dirt roads, tunnels, and cameras in QLD, WA, SA, TAS and NT:**
+**Speed bumps, dirt roads, tunnels, fuel stations, and cameras in QLD, WA, SA, TAS and NT:**
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available
 under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 These files are extracts of OpenStreetMap and are shared under the same licence.

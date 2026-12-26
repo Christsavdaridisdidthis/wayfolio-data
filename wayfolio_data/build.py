@@ -44,7 +44,7 @@ JUNCTIONS = "au/junctions.json"
 OSM_FILES = [
     JUNCTIONS,
     "au/tunnels.json",
-    *[f"au/{state}/{name}" for state in STATES for name in ("speed_bumps.json", "unsealed_roads.bin")],
+    *[f"au/{state}/{name}" for state in STATES for name in ("speed_bumps.json", "fuel_stations.json", "unsealed_roads.bin")],
     *[f"au/{state}/cameras.json" for state in STATES if state not in cameras.FETCHERS],
 ]
 

@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-26T09:06:07+00:00",
+  "generated": "2026-12-27T20:43:38+00:00",
   "files": {
     "au/act/cameras.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 1218,
       "bytes": 255793,
       "sha256": "5eb78d977924d9e1d00669b1404ca956c5155afb2fb43115674f6c5e43c5634b",
@@ -29,7 +29,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/act/traffic_lights.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 402,
       "bytes": 58224,
       "sha256": "82b02fd0f3482630e2bd1d6f77264f44790b64b2bb8c2eb0d00f85742b64a459",
@@ -56,7 +56,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nsw/cameras.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 348,
       "bytes": 105971,
       "sha256": "5bfc5c7e0209c9a4494bc121d73196e4c12866032594b6e33411ea3b28faa922",
@@ -83,7 +83,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/nsw/traffic_lights.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 3867,
       "bytes": 343637,
       "sha256": "9e3bb2aeea00be839dafd490505026c83aa8732840086786be47a2738d08ff7d",
@@ -164,7 +164,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/qld/traffic_lights.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 1020,
       "bytes": 75537,
       "sha256": "60633b65340915f88241753cf526ab2ac69c050f36464a926f0fa8595e4ab052",
@@ -209,7 +209,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/sa/traffic_lights.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 953,
       "bytes": 102847,
       "sha256": "66102911325e6b42fa65c8e8710f0f9ab7ed19d2bbddeed881aaaf13356117d2",
@@ -272,7 +272,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/vic/cameras.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 351,
       "bytes": 289400,
       "sha256": "8b04445194cede00cd67cbee96af06c59394bb2e6cd91925ab3eff852a3a1694",
@@ -299,7 +299,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/vic/traffic_lights.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 3399,
       "bytes": 286160,
       "sha256": "086181b963fa935a1a1b255117fbdc8cf6f914ad1f22bc9e0780d1e927a50a4e",
@@ -344,7 +344,7 @@
       "link": "https://www.openstreetmap.org/copyright"
     },
     "au/wa/traffic_lights.json": {
-      "updated": "2026-12-26T09:06:07+00:00",
+      "updated": "2026-12-27T20:43:38+00:00",
       "count": 1129,
       "bytes": 111771,
       "sha256": "2e2bf5a502f516995b67ddcf98c7889f772463305192f1c9d34412d3c911f265",

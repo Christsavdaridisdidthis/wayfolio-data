@@ -9,6 +9,16 @@
    "road": "Bay Trail",
    "suburb": "Port Melbourne",
    "confirmedAt": "2026-12-25"
+  },
+  {
+   "id": "wf-9c881c74-4c66",
+   "type": "soundCamera",
+   "latitude": -37.853301,
+   "longitude": 144.993002,
+   "state": "VIC",
+   "road": "Green Street",
+   "suburb": "Windsor",
+   "confirmedAt": "2026-12-28"
   }
  ]
 }

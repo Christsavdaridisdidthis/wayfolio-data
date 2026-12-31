@@ -10,12 +10,19 @@ state to Cloudflare.
 | `v1/au/<state>/cameras.json` | Road safety cameras | Weekly |
 | `v1/au/camera_moves.json` | What happened to each camera moved by hand. Only for the additional data page | Weekly |
 | `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT), moved to the middle of their junctions | Weekly |
+| `v1/au/vic/osm_traffic_lights.json` | Every light in OpenStreetMap, used to fill gaps in Victoria's list | Weekly |
 | `v1/au/junctions.json` | Middles of the junctions near traffic lights | Weekly |
 | `v1/au/tunnels.json` | Lines of the main road tunnels, so bumps on the streets above aren't counted | Weekly |
 | `v1/au/points.json` | Points added by hand, such as sound cameras, and wrong ones to hide | When **Publish points** is run |
 | `v1/au/<state>/speed_bumps.json` | Speed bumps, humps and cushions | Weekly |
 | `v1/au/<state>/fuel_stations.json` | Fuel stations and EV chargers, with the fuels known to be sold or not | Weekly |
 | `v1/au/<state>/unsealed_roads.bin` | Dirt and gravel roads, compressed | Weekly |
+
+## Filling gaps in traffic lights
+
+Victoria's own list comes first. A light from OpenStreetMap is added only if Victoria
+has none within 75 m, or within 150 m with the same street names. Ramp meters and
+signals for trams, buses and emergency vehicles are left out.
 
 ## When something fails
 

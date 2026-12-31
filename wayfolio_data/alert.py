@@ -16,6 +16,7 @@ PAGE = "https://wayfolio-additionaldata.chrisdidthis.net"
 NAMES = {
     "cameras.json": "cameras", "traffic_lights.json": "traffic lights",
     "speed_bumps.json": "speed bumps", "unsealed_roads.bin": "dirt roads",
+    "osm_traffic_lights.json": "traffic lights from OpenStreetMap",
 }
 
 

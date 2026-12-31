@@ -9,7 +9,8 @@ These files are extracts of OpenStreetMap and are shared under the same licence.
 
 **Traffic lights and junctions:** also available under the Open Database License.
 Junctions come from OpenStreetMap, and lights from the government sources below are
-moved to the middle of the nearest one.
+moved to the middle of the nearest one. Lights missing from Victoria's list are added
+from OpenStreetMap.
 
 **Offline maps:** © OpenStreetMap contributors, under the Open Database License. Map
 squares by [Protomaps](https://protomaps.com), with some layers left out.

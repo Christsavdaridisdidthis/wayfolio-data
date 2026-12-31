@@ -28,9 +28,12 @@ MAP = """<?xml version="1.0"?>
   <tag k="operator" v="Evie"/></node>
  <node id="17" version="1" lat="-37.5" lon="145.8"><tag k="amenity" v="cafe"/></node>
  <node id="20" version="1" lat="-37.5" lon="144.9"/><node id="21" version="1" lat="-37.5" lon="145.2001"/>
+ <node id="24" version="1" lat="-37.5" lon="144.95"><tag k="highway" v="crossing"/>
+  <tag k="crossing" v="traffic_signals"/></node>
+ <node id="25" version="1" lat="-37.5" lon="145.1"><tag k="highway" v="traffic_signals"/></node>
  <way id="30" version="1"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/></way>
  <way id="31" version="1"><nd ref="2"/><nd ref="5"/><nd ref="6"/><nd ref="3"/><nd ref="2"/></way>
- <way id="32" version="1"><nd ref="20"/><nd ref="21"/>
+ <way id="32" version="1"><nd ref="20"/><nd ref="24"/><nd ref="25"/><nd ref="21"/>
   <tag k="highway" v="tertiary"/><tag k="surface" v="gravel"/><tag k="name" v="Border Road"/></way>
  <way id="33" version="1"><nd ref="20"/><nd ref="21"/>
   <tag k="highway" v="track"/><tag k="surface" v="dirt"/></way>
@@ -75,6 +78,11 @@ class ExtractTests(unittest.TestCase):
 
         # An unnamed road still counts, and only places near a light are listed.
         self.assertEqual(files["au/junctions.json"], (1, {"centres": [(-37.5, 144.9)], "joined": [(-37.5, 144.9)]}))
+        # Only on the Victorian side.
+        self.assertEqual(files["au/vic/osm_traffic_lights.json"], (1, [
+            {"id": "osm-24", "roads": ["Border Road"], "points": [[-37.5, 144.95]]},
+        ]))
+        self.assertNotIn("au/sa/osm_traffic_lights.json", files)
         # Both halves are too short alone. The driveway isn't a main road.
         self.assertEqual(files["au/tunnels.json"], (1, [[-37.5005, 144.9, -37.5, 144.9, -37.4995, 144.9]]))
         self.assertEqual([item["id"] for item in files["au/vic/speed_bumps.json"][1]], ["node/10"])

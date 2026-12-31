@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import cameras, lights
+from . import cameras, lights, osm_lights
 from .common import STATES, SourceError, fetch, unique
 from .junctions import centre_lights
 
@@ -42,9 +42,12 @@ CAMERAS = {f"au/{state}/cameras.json": job for state, job in cameras.FETCHERS.it
 LIGHTS = {f"au/{state}/traffic_lights.json": job for state, job in lights.FETCHERS.items()}
 # Where traffic lights are moved to. Published so later runs can use it again.
 JUNCTIONS = "au/junctions.json"
+# Every light in OpenStreetMap, to fill gaps with. Published for the same reason.
+MORE_LIGHTS = {f"au/{state}/traffic_lights.json": f"au/{state}/osm_traffic_lights.json" for state in osm_lights.STATES}
 OSM_FILES = [
     JUNCTIONS,
     "au/tunnels.json",
+    *MORE_LIGHTS.values(),
     *[f"au/{state}/{name}" for state in STATES for name in ("speed_bumps.json", "fuel_stations.json", "unsealed_roads.bin")],
     *[f"au/{state}/cameras.json" for state in STATES if state not in cameras.FETCHERS],
 ]
@@ -52,7 +55,8 @@ OSM_FILES = [
 
 for name in LIGHTS:
     source, licence, link = CREDITS[name]
-    CREDITS[name] = (f"{source}; positions adjusted with {OSM[0]}", f"{OSM[1]}, includes {licence} data", link)
+    use = "some lights and positions from" if name in MORE_LIGHTS else "positions adjusted with"
+    CREDITS[name] = (f"{source}; {use} {OSM[0]}", f"{OSM[1]}, includes {licence} data", link)
 
 
 def describe(error: Exception) -> str:
@@ -148,11 +152,20 @@ class Build:
         ]
 
     def accept_lights(self, found: dict[str, list[dict]]) -> None:
-        """Takes new lights, each moved to the middle of its junction."""
+        """Takes new lights, each moved to the middle of its junction, and fills
+        gaps in them from OpenStreetMap."""
         junctions = self.published(JUNCTIONS)
         for name, items in found.items():
             if junctions:
-                self.accept(name, len(items), centre_lights(items, junctions))
+                items = centre_lights(items, junctions)
+                if name in MORE_LIGHTS:
+                    state = name.split("/")[1]
+                    more = osm_lights.missing(items, self.published(MORE_LIGHTS[name]) or [], state)
+                    # On one road it's a crossing, which is already in its place.
+                    items += [
+                        centre_lights([light], junctions)[0] if " & " in light["name"] else light for light in more
+                    ]
+                self.accept(name, len(items), items)
             else:
                 self.fail(name, "there's no list of junctions to place them by")
 

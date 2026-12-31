@@ -1,4 +1,4 @@
-"""Speed bumps, dirt roads, cameras and fuel stations from an OpenStreetMap extract."""
+"""Speed bumps, dirt roads, cameras, fuel stations and traffic lights from an OpenStreetMap extract."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import numpy
 import osmium
 import shapely
 
+from . import osm_lights
 from .cameras import camera
 from .common import STATES, USER_AGENT, SourceError, fetch
 from .fuel import is_station, station
@@ -155,7 +156,7 @@ def pack_roads(lines: list[list[tuple[float, float]]]) -> bytes:
 
 def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tuple[int, object]]:
     """Reads the extract into {file name: (count, contents)}. Only junctions near
-    `lights` are kept."""
+    `lights`, or near OpenStreetMap's own where those fill gaps, are kept."""
     shapes = state_shapes(path)
     for shape in shapes.values():
         shapely.prepare(shape)
@@ -171,6 +172,8 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
     stations: list[tuple[str, dict, tuple[float, float]]] = []
     roads: list[list[tuple[float, float]]] = []
     nearest: NearestRoads | None = None
+    signals: dict[int, tuple[float, float]] = {}
+    signal_roads: dict[int, set[str]] = {}
     junctions = Junctions(lights)
     tunnel_ways: dict[int, list[tuple[int, float, float]]] = {}
 
@@ -186,16 +189,26 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
                 cameras.append((item.id, dict(tags), place))
             if is_station(tags):
                 stations.append((f"node/{item.id}", dict(tags), place))
+            if osm_lights.is_signal(tags):
+                signals[item.id] = place
             continue
 
-        # Every node comes before the first way, so all cameras are known now.
-        nearest = nearest or NearestRoads([place for _, _, place in cameras])
+        # Every node comes before the first way, so all cameras and lights are known now.
+        if nearest is None:
+            nearest = NearestRoads([place for _, _, place in cameras])
+            places = list(signals.values())
+            wanted = numpy.zeros(len(places), dtype=bool)
+            for state in osm_lights.STATES:
+                wanted |= in_state(state, places)
+            signals = {number: place for (number, place), inside in zip(signals.items(), wanted) if inside}
+            junctions = Junctions([*lights, *signals.values()])
         unsealed = tags.get("highway") in ROADS and tags.get("surface") in UNSEALED
         name = tags.get("name") if "highway" in tags else None
         crosses = tags.get("highway") in JUNCTION_ROADS
+        lit = crosses or tags.get("highway") in ROADS
         tunnel = is_tunnel(tags)
         fuel = is_station(tags)
-        if not (unsealed or name or crosses or tunnel or fuel or bump in BUMPS):
+        if not (unsealed or name or lit or tunnel or fuel or bump in BUMPS):
             continue
         points = [(node.ref, node.lon, node.lat) for node in item.nodes if node.location.valid()]
         if not points:
@@ -203,6 +216,10 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
         line = [point[1:] for point in points]
         if tunnel and len(points) > 1:
             tunnel_ways[item.id] = points
+        if lit:
+            for number, _, _ in points:
+                if number in signals:
+                    signal_roads.setdefault(number, set()).update([name] if name else [])
         if crosses:
             junctions.add(name or f"way/{item.id}", points)
         if bump in BUMPS or fuel:
@@ -228,6 +245,11 @@ def extract(path: Path, lights: list[tuple[float, float]] = ()) -> dict[str, tup
         for position in (0, -1)
     ]
     middles = [(line[len(line) // 2][1], line[len(line) // 2][0]) for line in roads]
+    sets = osm_lights.collect(signals, signal_roads)
+    for state in osm_lights.STATES:
+        inside = in_state(state, [item["points"][0] for item in sets])
+        found = [item for item, belongs in zip(sets, inside) if belongs]
+        files[f"au/{state}/osm_traffic_lights.json"] = (len(found), found)
     for state in STATES:
         found = [
             {

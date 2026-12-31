@@ -1,4 +1,4 @@
-"""Opens, updates or closes the GitHub issue about failed sources.
+"""Opens, updates or closes the GitHub issue about failed sources and camera moves to check.
 
 GitHub emails new issues and comments to anyone watching the repository.
 """
@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 LABEL = "data-update"
+PAGE = "https://wayfolio-additionaldata.chrisdidthis.net"
 NAMES = {
     "cameras.json": "cameras", "traffic_lights.json": "traffic lights",
     "speed_bumps.json": "speed bumps", "unsealed_roads.bin": "dirt roads",
@@ -44,7 +45,13 @@ def message(report: dict | None, published: bool, run: str) -> tuple[str, str] |
         else:
             fallback = "There is no earlier copy to use."
         lines.append(f"- **{label(problem['file'])}:** {problem['problem']}. {fallback}")
-    title = f"Data update: {len(lines)} of {report['total']} files failed"
+    failed = len(lines)
+    moves = report.get("moves", [])
+    checks = f"{len(moves)} camera {'move needs' if len(moves) == 1 else 'moves need'} checking"
+    title = f"Data update: {failed} of {report['total']} files failed" if failed else f"Data update: {checks}"
+    if failed and moves:
+        title += f", and {checks}"
+    lines += [f"- {move['problem']}. [Check it]({PAGE}/#{move['id']})" for move in moves]
     if not published:
         title = "Data update: couldn't publish to Cloudflare"
         lines.insert(0, "- **Publishing failed.** The files already online haven't changed. "
@@ -71,7 +78,7 @@ def main() -> None:
     elif alert:
         gh("issue", "create", "--label", LABEL, "--title", alert[0], "--body", alert[1])
     elif number:
-        gh("issue", "close", number, "--comment", "Every source is working again.")
+        gh("issue", "close", number, "--comment", "Nothing needs attention any more.")
 
 
 if __name__ == "__main__":

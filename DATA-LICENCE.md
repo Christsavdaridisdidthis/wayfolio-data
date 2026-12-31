@@ -21,7 +21,7 @@ Road squares made with [Valhalla](https://github.com/valhalla/valhalla).
 © OpenStreetMap contributors, under the Open Database License.
 
 **Everything else** is adapted from government open data (reformatted, with some
-entries left out). Traffic lights are listed here too, for their original source:
+entries left out, and some cameras moved to where they really are). Traffic lights are listed here too, for their original source:
 
 | Data | Source | Licence |
 |---|---|---|

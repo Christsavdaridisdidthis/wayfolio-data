@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import cameras, lights
+from . import cameras, lights, moves
 from .common import STATES, SourceError, fetch, unique
 from .junctions import centre_lights
 
@@ -54,6 +54,11 @@ for name in LIGHTS:
     source, licence, link = CREDITS[name]
     CREDITS[name] = (f"{source}; positions adjusted with {OSM[0]}", f"{OSM[1]}, includes {licence} data", link)
 
+for name in CAMERAS:
+    source, *rest = CREDITS[name]
+    CREDITS[name] = (f"{source}; some positions adjusted by Wayfolio", *rest)
+CREDITS[moves.RESULTS] = ("Wayfolio, with positions from the VIC, NSW and ACT cameras", "CC BY", CREDITS["au/vic/cameras.json"][2])
+
 
 def describe(error: Exception) -> str:
     if isinstance(error, SourceError):
@@ -70,6 +75,7 @@ class Build:
         self.now = now
         self.files: dict[str, dict] = {}
         self.problems: list[dict] = []
+        self.moves_to_check: list[dict] = []
 
     def restore(self, site: str) -> None:
         """Starts from the published files, so nothing is lost if a source fails."""
@@ -90,12 +96,17 @@ class Build:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
 
-    def accept(self, name: str, count: int, contents) -> None:
-        """Takes new data for a file, unless far too much of it has vanished."""
+    def accept(self, name: str, count: int, contents) -> bool:
+        """Takes new data for a file, unless far too much of it has vanished.
+        Returns whether it was taken."""
         expected = self.files.get(name, {}).get("count") or self.baseline.get(name, 1)
         if count == 0 or (count < expected * SMALLEST_SHARE and not self.accept_changes):
             self.fail(name, f"only {count:,} entries, down from {expected:,}")
-            return
+            return False
+        self.save(name, count, contents)
+        return True
+
+    def save(self, name: str, count: int, contents) -> None:
         data = contents if isinstance(contents, bytes) else json.dumps(
             contents, ensure_ascii=False, separators=(",", ":")
         ).encode()
@@ -135,6 +146,29 @@ class Build:
     def collect_government(self, jobs) -> None:
         for name, items in self.gather(jobs).items():
             self.accept(name, len(items), items)
+
+    def collect_cameras(self, jobs, points: list[dict]) -> None:
+        """Government cameras, with the ones listed in the wrong place moved."""
+        found = self.gather(jobs)
+        before = (self.published(moves.RESULTS) or {}).get("moves", [])
+        results = []
+        for name in jobs:
+            state = name.split("/")[1].upper()
+            wanted = [point for point in points if point["type"] == "move" and point["state"] == state]
+            if name in found:
+                items, latest = moves.apply(found[name], wanted)
+                if self.accept(name, len(items), items):
+                    results += latest
+                    continue
+            # The last good copy is still online, with the moves it had then.
+            results += [result for result in before if result["state"] == state]
+        self.save(moves.RESULTS, len(results), {"moves": results})
+        # One that was changed or removed since the last good copy needs nothing more.
+        current = [(point["id"], point.get("moves")) for point in points]
+        self.moves_to_check = [
+            {"id": result["id"], "problem": problem} for result in results
+            if (result["id"], result["moves"]) in current and (problem := moves.problem(result))
+        ]
 
     def published(self, name: str):
         return json.loads((self.out / name).read_text()) if name in self.files else None
@@ -192,7 +226,7 @@ def main() -> int:
 
     def report(stopped: str | None = None) -> None:
         (root / "report.json").write_text(json.dumps(
-            {"total": total, "stopped": stopped, "problems": build.problems}, indent=2
+            {"total": total, "stopped": stopped, "problems": build.problems, "moves": build.moves_to_check}, indent=2
         ))
 
     # status.json is saved after the first publish. From then on the live files
@@ -208,7 +242,7 @@ def main() -> int:
             report(stopped=message)
             return 1
 
-    build.collect_government(CAMERAS)
+    build.collect_cameras(CAMERAS, json.loads((ROOT / "points" / "points.json").read_text())["points"])
     found_lights = build.gather(LIGHTS)
     if choice.osm == "always" or (choice.osm == "auto" and build.osm_is_due()):
         def load():

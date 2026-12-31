@@ -9,12 +9,13 @@ import argparse
 import json
 from pathlib import Path
 
+from . import moves
 from .common import STATES, SourceError, fetch_json, position
 
 SOURCE = "https://wayfolio-additionaldata.chrisdidthis.net/v1/points.json"
 FOLDER = Path("points")
 # Anything else in the source is left out, so nothing private can be published.
-FIELDS = ["id", "type", "latitude", "longitude", "state", "title", "road", "suburb", "course", "confirmedAt", "hides"]
+FIELDS = ["id", "type", "latitude", "longitude", "state", "title", "road", "suburb", "course", "confirmedAt", "hides", "moves"]
 HEADERS = "/v1/*\n  Cache-Control: public, max-age=300\n"
 
 
@@ -31,10 +32,23 @@ def checked(source) -> list[dict]:
             raise SourceError(f"{point['id']} isn't in Australia")
         if str(point.get("state")).lower() not in STATES:
             raise SourceError(f"{point['id']} has no state")
+        if point["type"] == "move":
+            check_move(point)
         results.append({key: point[key] for key in FIELDS if key in point})
     if len({point["id"] for point in results}) != len(results):
         raise SourceError("two points have the same id")
+    moved = [(point["state"], point["moves"]["id"]) for point in results if point["type"] == "move"]
+    if len(set(moved)) != len(moved):
+        raise SourceError("a camera is moved twice")
     return results
+
+
+def check_move(point: dict) -> None:
+    old = point.get("moves")
+    if not isinstance(old, dict) or not old.get("id") or not position(old.get("latitude"), old.get("longitude")):
+        raise SourceError(f"{point['id']} doesn't say which camera to move")
+    if point["state"].lower() not in moves.STATES:
+        raise SourceError(f"{point['id']} moves a camera that isn't in a government list")
 
 
 def lost_too_many(before: int, after: int) -> bool:

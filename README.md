@@ -8,6 +8,7 @@ state to Cloudflare.
 |---|---|---|
 | `v1/manifest.json` | Every file's date, size, count, source and licence | Weekly |
 | `v1/au/<state>/cameras.json` | Road safety cameras | Weekly |
+| `v1/au/camera_moves.json` | What happened to each camera moved by hand. Only for the additional data page | Weekly |
 | `v1/au/<state>/traffic_lights.json` | Traffic lights (not TAS or NT), moved to the middle of their junctions | Weekly |
 | `v1/au/junctions.json` | Middles of the junctions near traffic lights | Weekly |
 | `v1/au/tunnels.json` | Lines of the main road tunnels, so bumps on the streets above aren't counted | Weekly |
@@ -52,6 +53,11 @@ Points are approved on Wayfolio's own page, then put online with **Actions → P
 Run workflow**. It publishes only that file, and keeps a copy in `points/points.json`. If far fewer
 points are left than before, it stops unless **Publish even if far fewer points are left than
 before** is ticked.
+
+A point can also move a VIC, NSW or ACT camera that the government lists in the wrong place. Moves
+are made by **Update data**, from the copy in `points/points.json`, so run that too or wait for
+Monday. If the government has since moved the camera more than 10 m or dropped its ID, the move
+isn't made and the job's issue says that it needs checking. That isn't counted as a failure.
 
 ## Offline maps
 

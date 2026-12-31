@@ -19,6 +19,20 @@
    "road": "Green Street",
    "suburb": "Windsor",
    "confirmedAt": "2026-12-28"
+  },
+  {
+   "id": "wf-eaf62fc9-342b",
+   "type": "move",
+   "latitude": -37.810964,
+   "longitude": 144.808052,
+   "state": "VIC",
+   "title": "Western Ring Road, Southbound, Sunshine West, Boundary Road,",
+   "confirmedAt": "2026-12-31",
+   "moves": {
+    "id": "WD",
+    "latitude": -37.812326,
+    "longitude": 144.808099
+   }
   }
  ]
 }
